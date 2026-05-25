@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KWS Harvest Ops — Plantones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0D0F0E;
+  --surface: #161918;
+  --surface2: #1E2220;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #E8EAE8;
+  --muted: #7A8A80;
+  --hint: #4A5A50;
+
+  --loc1: #2ECC8A; --loc1d: #0A3D25; --loc1t: #AAFFD8;
+  --loc2: #4A9EE8; --loc2d: #0A2540; --loc2t: #B8DAFF;
+  --loc3: #E8763A; --loc3d: #3D1A08; --loc3t: #FFCCA8;
+  --loc4: #E8C23A; --loc4d: #3D2E08; --loc4t: #FFF0A8;
+  --loc5: #C45A8A; --loc5d: #3D0A25; --loc5t: #FFAAD0;
+
+  --green: #2ECC8A;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* TOPBAR */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon {
+  width: 32px; height: 32px;
+  background: var(--green);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.brand-name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.brand-sub { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+/* TABS */
+.tabs {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  padding: 0 20px;
+  gap: 4px;
+  overflow-x: auto;
+}
+.tab {
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+  display: flex; align-items: center; gap: 6px;
+  font-weight: 500;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+/* PAGES */
+.page { display: none; padding: 20px; max-width: 900px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn:hover { background: #262B29; border-color: rgba(255,255,255,0.2); }
+.btn.primary {
+  background: var(--green);
+  color: #0A2016;
+  border-color: var(--green);
+  font-weight: 600;
+}
+.btn.primary:hover { background: #3DDFAA; }
+.btn.danger { border-color: rgba(220,60,60,0.4); color: #FF8080; }
+.btn.danger:hover { background: rgba(220,60,60,0.1); }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+
+/* METRICS */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.metric {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.metric-val { font-size: 26px; font-weight: 600; font-family: 'DM Mono', monospace; }
+.metric-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.07em; }
+
+/* TABLE */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+table { width: 100%; border-collapse: collapse; }
+th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  font-size: 13px;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* BADGES */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.badge-mono    { background: rgba(46,204,138,0.15); color: var(--loc1t); }
+.badge-multi   { background: rgba(74,158,232,0.15); color: var(--loc2t); }
+.badge-elite   { background: rgba(196,90,138,0.15); color: var(--loc5t); }
+.badge-tester  { background: rgba(232,194,58,0.15); color: var(--loc4t); }
+
+.chip {
+  display: inline-block; padding: 2px 8px;
+  border-radius: 20px; font-size: 11px; font-weight: 500;
+}
+.chip-pending  { background: rgba(232,194,58,0.15); color: var(--loc4t); }
+.chip-partial  { background: rgba(74,158,232,0.15); color: var(--loc2t); }
+.chip-done     { background: rgba(46,204,138,0.15); color: var(--loc1t); }
+.chip-recheck  { background: rgba(196,90,138,0.15); color: var(--loc5t); }
+
+/* LOC DOTS */
+.loc-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+/* PROGRESS */
+.pbar-wrap { background: rgba(255,255,255,0.07); border-radius: 3px; height: 4px; overflow: hidden; margin: 4px 0; }
+.pbar { height: 100%; border-radius: 3px; transition: width 0.3s; }
+
+/* SECTION LABEL */
+.section-lbl {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+}
+
+/* SEARCH/FILTER */
+.toolbar {
+  display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center;
+}
+.filter-chip {
+  padding: 4px 12px; border-radius: 20px; font-size: 12px;
+  border: 1px solid var(--border); background: transparent;
+  cursor: pointer; color: var(--muted); transition: all 0.1s;
+  font-family: 'DM Sans', sans-serif;
+}
+.filter-chip:hover { color: var(--text); border-color: var(--border2); }
+.filter-chip.active { background: var(--green); color: #0A2016; border-color: var(--green); font-weight: 600; }
+
+input[type="text"], input[type="number"], select, textarea {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  padding: 9px 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  color: var(--text);
+  width: 100%;
+  transition: border-color 0.15s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--green);
+}
+
+/* MODAL */
+.modal-bg {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100; padding: 20px;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  width: 520px; max-width: 100%;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-head {
+  padding: 18px 20px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: flex-start;
+  position: sticky; top: 0; background: var(--surface); z-index: 1;
+}
+.modal-body { padding: 20px; }
+.modal-foot {
+  padding: 14px 20px; border-top: 1px solid var(--border);
+  display: flex; justify-content: flex-end; gap: 8px;
+  position: sticky; bottom: 0; background: var(--surface);
+}
+
+/* CAMPO CARDS */
+.harvest-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.harvest-head {
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.harvest-body { padding: 16px; }
+
+.loc-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); margin-bottom: 8px;
+  transition: all 0.2s;
+}
+.loc-item.current { border-width: 1.5px; }
+.loc-item.done { opacity: 0.45; }
+
+.counter-wrap { display: flex; align-items: center; gap: 8px; }
+.ctr-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--border2);
+  background: var(--surface2); color: var(--text);
+  font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.1s; font-family: 'DM Sans', sans-serif;
+}
+.ctr-btn:hover { border-color: var(--green); color: var(--green); }
+.ctr-num { font-size: 22px; font-weight: 600; font-family: 'DM Mono', monospace; min-width: 40px; text-align: center; }
+
+/* RECHECK */
+.recheck-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.photo-box {
+  background: var(--surface2);
+  border: 1px dashed var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  margin-top: 10px;
+}
+.photo-box:hover { border-color: var(--green); }
+.photo-preview { width: 100%; border-radius: var(--radius-sm); display: none; max-height: 200px; object-fit: cover; }
+
+/* SACOS */
+.loc-color-row {
+  display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; margin-bottom: 20px;
+}
+.loc-swatch {
+  border-radius: var(--radius); overflow: hidden;
+  border: 1px solid var(--border);
+}
+.swatch-bar { height: 36px; }
+.swatch-info { padding: 8px; background: var(--surface); }
+
+/* ETIQUETA */
+.etiqueta {
+  background: white; color: #111;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex; gap: 12px; align-items: center;
+  margin-bottom: 10px;
+  font-family: 'DM Mono', monospace;
+}
+.etq-qr {
+  width: 64px; height: 64px; flex-shrink: 0;
+  background: white; padding: 4px;
+  border-radius: 4px;
+}
+.etq-info { flex: 1; }
+.etq-parcela { font-size: 16px; font-weight: 700; }
+.etq-ped { font-size: 11px; color: #555; }
+.etq-loc { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; margin: 4px 0; }
+.etq-qty { font-size: 28px; font-weight: 700; }
+.etq-sub { font-size: 10px; color: #777; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 20px; right: 20px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 13px;
+  z-index: 200; display: none;
+  align-items: center; gap: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  max-width: 320px;
+  animation: slideUp 0.2s ease;
+}
+.toast.show { display: flex; }
+@keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* SCAN PULSE */
+.scan-hint {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  background: rgba(46,204,138,0.08);
+  border: 1px solid rgba(46,204,138,0.2);
+  border-radius: var(--radius-sm);
+  font-size: 13px; color: var(--loc1t);
+  margin-bottom: 16px;
+}
+.pulse-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.empty {
+  text-align: center; padding: 48px 20px; color: var(--muted);
+}
+.empty-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.3; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+.form-add-gap { margin-bottom: 12px; }
+
+.loc-sel-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; margin: 4px 0; }
+.loc-sel-btn {
+  padding: 8px 4px; border-radius: var(--radius-sm);
+  border: 1.5px solid transparent; cursor: pointer;
+  font-size: 11px; font-weight: 500; text-align: center;
+  transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+}
+
+/* QR SVG in etiqueta */
+.qr-mini { width: 56px; height: 56px; }
+
+@media (max-width: 600px) {
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .loc-color-row { grid-template-columns: 1fr 1fr; }
+  .loc-sel-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🌿</div>
+    <div>
+      <div class="brand-name">KWS Harvest Ops</div>
+      <div class="brand-sub">Plantones · Fresia 2026</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn sm" onclick="openModal('addModal')">＋ Parcela</button>
+    <button class="btn primary sm" onclick="openModal('scanModal')">⬡ Simular scan</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" id="tab-lista" onclick="showTab('lista')">📋 Lista de colheita</div>
+  <div class="tab" id="tab-campo" onclick="showTab('campo')">🌾 Campo / Scan</div>
+  <div class="tab" id="tab-recheck" onclick="showTab('recheck')">📷 Recheck</div>
+  <div class="tab" id="tab-sacos" onclick="showTab('sacos')">🎒 Sacos</div>
+  <div class="tab" id="tab-etiquetas" onclick="showTab('etiquetas')">🖨 Etiquetas</div>
+</div>
+
+<!-- =================== LISTA =================== -->
+<div class="page active" id="page-lista">
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-val" id="m-total">0</div>
+      <div class="metric-lbl">Parcelas</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val" style="color:var(--loc4);" id="m-pend">0</div>
+      <div class="metric-lbl">Pendentes</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val" style="color:var(--loc2);" id="m-part">0</div>
+      <div class="metric-lbl">Em andamento</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val" style="color:var(--green);" id="m-done">0</div>
+      <div class="metric-lbl">Concluídas</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="filter-chip active" onclick="setFilter('all',this)">Todas</button>
+    <button class="filter-chip" onclick="setFilter('pending',this)">Pendentes</button>
+    <button class="filter-chip" onclick="setFilter('partial',this)">Em andamento</button>
+    <button class="filter-chip" onclick="setFilter('done',this)">Concluídas</button>
+    <div style="margin-left:auto; max-width:220px;">
+      <input type="text" id="search-q" placeholder="Buscar parcela ou pedigree..." oninput="renderTable()">
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Parcela</th>
+          <th>Pedigree</th>
+          <th>Tipo</th>
+          <th>Total</th>
+          <th>Destinos</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- =================== CAMPO =================== -->
+<div class="page" id="page-campo">
+  <div class="scan-hint">
+    <div class="pulse-dot"></div>
+    Aguardando scan — ou use "Simular scan" no topo
+  </div>
+
+  <div id="campo-empty" class="empty">
+    <div class="empty-icon">⬡</div>
+    <div style="font-size:15px;font-weight:500;margin-bottom:6px;">Nenhuma parcela ativa</div>
+    <div>Escaneie o QR Code da estaca para iniciar a colheita</div>
+  </div>
+
+  <div id="campo-active" style="display:none;">
+    <div class="harvest-card">
+      <div class="harvest-head">
+        <div>
+          <div style="font-size:18px;font-weight:600;font-family:'DM Mono',monospace;" id="ca-id">—</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="ca-ped">—</div>
+        </div>
+        <span id="ca-tipo"></span>
+      </div>
+      <div class="harvest-body">
+        <div id="ca-locs"></div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px;">
+            <span>Progresso geral</span>
+            <span id="ca-prog-txt">0 / 0</span>
+          </div>
+          <div class="pbar-wrap"><div class="pbar" id="ca-prog-bar" style="background:var(--green);width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button class="btn" style="flex:1;" onclick="printFromCampo()">🖨 Imprimir etiqueta</button>
+      <button class="btn danger" onclick="clearCampo()">✕ Fechar parcela</button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== RECHECK =================== -->
+<div class="page" id="page-recheck">
+  <div style="margin-bottom:16px;">
+    <div class="section-lbl">Verificação de carregamento</div>
+    <div style="font-size:13px;color:var(--muted);">Escaneie cada saco antes de fechar o caminhão e registre uma foto da carga.</div>
+  </div>
+
+  <div id="recheck-list"></div>
+
+  <div style="margin-top:16px;">
+    <button class="btn" onclick="openModal('recheckScanModal')">⬡ Simular scan de saco</button>
+  </div>
+</div>
+
+<!-- =================== SACOS =================== -->
+<div class="page" id="page-sacos">
+  <div class="section-lbl" style="margin-bottom:12px;">Legenda de cores</div>
+  <div class="loc-color-row" id="loc-swatches"></div>
+  <div class="section-lbl">Resumo por localidade</div>
+  <div id="sacos-detail"></div>
+</div>
+
+<!-- =================== ETIQUETAS =================== -->
+<div class="page" id="page-etiquetas">
+  <div style="margin-bottom:14px;">
+    <div class="section-lbl">Etiquetas com QR Code</div>
+    <div style="font-size:13px;color:var(--muted);">Cada parcela × localidade gera uma etiqueta. Compatível com impressoras portáteis Bluetooth (Niimbot, Brother QL, Zebra ZQ).</div>
+  </div>
+  <div id="etiq-list"></div>
+</div>
+
+<!-- =================== MODAL ADD =================== -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div style="font-size:15px;font-weight:600;">Adicionar parcela</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">Dados recebidos dos breeders</div>
+      </div>
+      <button class="btn sm" onclick="closeModal('addModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row form-add-gap">
+        <div class="form-group">
+          <label class="form-label">Nº parcela</label>
+          <input type="text" id="f-id" placeholder="ex: 1042">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pedigree</label>
+          <input type="text" id="f-ped" placeholder="ex: KWS-MO-2024-44A">
+        </div>
+      </div>
+      <div class="form-row form-add-gap">
+        <div class="form-group">
+          <label class="form-label">Tipo</label>
+          <select id="f-tipo">
+            <option value="Monogerm">Monogerm</option>
+            <option value="Multigerm">Multigerm</option>
+            <option value="Elite">Elite</option>
+            <option value="Tester">Tester</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total de plantas</label>
+          <input type="number" id="f-total" placeholder="ex: 150" min="1">
+        </div>
+      </div>
+      <div class="form-group form-add-gap">
+        <label class="form-label">Localidades de destino</label>
+        <div class="loc-sel-grid" id="loc-sel-btns"></div>
+      </div>
+      <div id="qty-fields"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('addModal')">Cancelar</button>
+      <button class="btn primary" onclick="saveParcela()">✓ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== MODAL SCAN =================== -->
+<div class="modal-bg" id="scanModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div style="font-size:15px;font-weight:600;">⬡ Simular scan QR</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">Selecione a parcela para simular o scan no campo</div>
+      </div>
+      <button class="btn sm" onclick="closeModal('scanModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;margin-bottom:16px;">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <rect width="80" height="80" fill="var(--surface2)"/>
+          <rect x="5" y="5" width="28" height="28" fill="none" stroke="var(--green)" stroke-width="2"/>
+          <rect x="11" y="11" width="16" height="16" fill="var(--green)"/>
+          <rect x="47" y="5" width="28" height="28" fill="none" stroke="var(--green)" stroke-width="2"/>
+          <rect x="53" y="11" width="16" height="16" fill="var(--green)"/>
+          <rect x="5" y="47" width="28" height="28" fill="none" stroke="var(--green)" stroke-width="2"/>
+          <rect x="11" y="53" width="16" height="16" fill="var(--green)"/>
+          <rect x="47" y="47" width="6" height="6" fill="var(--green)"/>
+          <rect x="55" y="47" width="6" height="6" fill="var(--green)"/>
+          <rect x="63" y="47" width="6" height="6" fill="var(--green)"/>
+          <rect x="47" y="55" width="6" height="6" fill="var(--green)"/>
+          <rect x="63" y="63" width="6" height="6" fill="var(--green)"/>
+        </svg>
+        <div style="font-size:12px;color:var(--muted);margin-top:10px;">QR Code gerado por parcela</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Selecionar parcela</label>
+        <select id="scan-sel"><option value="">— escolha —</option></select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('scanModal')">Cancelar</button>
+      <button class="btn primary" onclick="doScan()">⬡ Escanear</button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== MODAL RECHECK SCAN =================== -->
+<div class="modal-bg" id="recheckScanModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div style="font-size:15px;font-weight:600;">📷 Recheck — scan de saco</div>
+      <button class="btn sm" onclick="closeModal('recheckScanModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group form-add-gap">
+        <label class="form-label">Selecionar parcela</label>
+        <select id="rc-parcela-sel" onchange="updateRecheckLocs()">
+          <option value="">— escolha —</option>
+        </select>
+      </div>
+      <div class="form-group form-add-gap">
+        <label class="form-label">Localidade do saco</label>
+        <select id="rc-loc-sel"><option value="">— escolha a parcela primeiro —</option></select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('recheckScanModal')">Cancelar</button>
+      <button class="btn primary" onclick="doRecheck()">✓ Confirmar scan</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✓</span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+const LOCS = [
+  { name:'Localidade 1', color:'#2ECC8A', bg:'rgba(46,204,138,0.12)', text:'#AAFFD8', saco:'Verde' },
+  { name:'Localidade 2', color:'#4A9EE8', bg:'rgba(74,158,232,0.12)', text:'#B8DAFF', saco:'Azul' },
+  { name:'Localidade 3', color:'#E8763A', bg:'rgba(232,118,58,0.12)', text:'#FFCCA8', saco:'Laranja' },
+  { name:'Localidade 4', color:'#E8C23A', bg:'rgba(232,194,58,0.12)', text:'#FFF0A8', saco:'Amarelo' },
+  { name:'Localidade 5', color:'#C45A8A', bg:'rgba(196,90,138,0.12)', text:'#FFAAD0', saco:'Rosa' }
+];
+
+let parcelas = [
+  { id:'P-1042', ped:'KWS-MO-2024-44A', tipo:'Monogerm', total:120, locs:[{i:0,q:60},{i:1,q:60}], done:[{i:0,d:0},{i:1,d:0}], recheck:[] },
+  { id:'P-1085', ped:'KWS-MU-2023-12B', tipo:'Multigerm', total:80,  locs:[{i:1,q:50},{i:2,q:30}], done:[{i:1,d:25},{i:2,d:0}], recheck:[] },
+  { id:'P-2001', ped:'KWS-EL-2024-77C', tipo:'Elite',    total:200, locs:[{i:0,q:100},{i:2,q:50},{i:3,q:50}], done:[{i:0,d:100},{i:2,d:50},{i:3,d:50}], recheck:[] },
+  { id:'P-3010', ped:'KWS-TS-2024-03D', tipo:'Tester',   total:60,  locs:[{i:4,q:60}], done:[{i:4,d:0}], recheck:[] }
+];
+
+let selectedLocs = [];
+let activeParcela = null;
+let activeLocOrder = 0;
+let currentFilter = 'all';
+
+function status(p) {
+  const tot = p.done.reduce((s,h)=>s+h.d,0);
+  const need = p.locs.reduce((s,l)=>s+l.q,0);
+  if(tot===0) return 'pending';
+  if(tot>=need) return 'done';
+  return 'partial';
+}
+
+function notify(msg, icon='✓') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+function showTab(t) {
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  document.getElementById('page-'+t).classList.add('active');
+  if(t==='sacos') renderSacos();
+  if(t==='etiquetas') renderEtiquetas();
+  if(t==='recheck') renderRecheck();
+  if(t==='lista') renderTable();
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if(id==='scanModal') fillScanSelect();
+  if(id==='recheckScanModal') fillRecheckSelects();
+  if(id==='addModal') renderLocSelBtns();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function setFilter(f,el) {
+  currentFilter=f;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderTable();
+}
+
+function renderTable() {
+  const q = (document.getElementById('search-q').value||'').toLowerCase();
+  let list = parcelas.filter(p=>{
+    const s=status(p);
+    if(currentFilter!=='all'&&s!==currentFilter) return false;
+    if(q&&!p.id.toLowerCase().includes(q)&&!p.ped.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const tot=parcelas.length, done=parcelas.filter(p=>status(p)==='done').length,
+        part=parcelas.filter(p=>status(p)==='partial').length,
+        pend=parcelas.filter(p=>status(p)==='pending').length;
+  document.getElementById('m-total').textContent=tot;
+  document.getElementById('m-done').textContent=done;
+  document.getElementById('m-part').textContent=part;
+  document.getElementById('m-pend').textContent=pend;
+
+  const tb=document.getElementById('tbody');
+  if(!list.length){
+    tb.innerHTML='<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--muted);">Nenhuma parcela encontrada</td></tr>';
+    return;
+  }
+  const tipoClass={'Monogerm':'badge-mono','Multigerm':'badge-multi','Elite':'badge-elite','Tester':'badge-tester'};
+  const chipMap={'pending':'<span class="chip chip-pending">Pendente</span>','partial':'<span class="chip chip-partial">Em andamento</span>','done':'<span class="chip chip-done">Concluída</span>'};
+  tb.innerHTML=list.map(p=>{
+    const locHtml=p.locs.map(l=>{
+      const loc=LOCS[l.i], h=p.done.find(h=>h.i===l.i)||{d:0};
+      return `<span class="badge" style="background:${loc.bg};color:${loc.text};margin:1px;">
+        <span class="loc-dot" style="background:${loc.color}"></span>${loc.name.replace('Localidade','Loc.')} ${h.d}/${l.q}
+      </span>`;
+    }).join('');
+    return `<tr>
+      <td style="font-weight:600;font-family:'DM Mono',monospace;font-size:13px;">${p.id}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">${p.ped}</td>
+      <td><span class="badge ${tipoClass[p.tipo]||''}">${p.tipo}</span></td>
+      <td style="font-weight:500;">${p.total}</td>
+      <td style="max-width:200px;">${locHtml}</td>
+      <td>${chipMap[status(p)]}</td>
+      <td><button class="btn sm" onclick="scanParcela('${p.id}')">▶ Colher</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function scanParcela(pid) {
+  const p=parcelas.find(x=>x.id===pid); if(!p) return;
+  activeParcela=p;
+  activeLocOrder=p.locs.findIndex(l=>{ const h=p.done.find(h=>h.i===l.i); return !h||h.d<l.q; });
+  if(activeLocOrder<0) activeLocOrder=0;
+  renderCampo();
+  showTab('campo');
+  notify('QR escaneado: '+p.id, '⬡');
+}
+
+function renderCampo() {
+  const empty=document.getElementById('campo-empty');
+  const active=document.getElementById('campo-active');
+  if(!activeParcela){ empty.style.display=''; active.style.display='none'; return; }
+  empty.style.display='none'; active.style.display='';
+  const p=activeParcela;
+  const tipoClass={'Monogerm':'badge-mono','Multigerm':'badge-multi','Elite':'badge-elite','Tester':'badge-tester'};
+  document.getElementById('ca-id').textContent=p.id;
+  document.getElementById('ca-ped').textContent=p.ped;
+  document.getElementById('ca-tipo').innerHTML=`<span class="badge ${tipoClass[p.tipo]||''}">${p.tipo}</span>`;
+
+  const locsEl=document.getElementById('ca-locs');
+  locsEl.innerHTML='';
+  p.locs.forEach((l,i)=>{
+    const loc=LOCS[l.i];
+    const h=p.done.find(h=>h.i===l.i)||{d:0};
+    const isCur=i===activeLocOrder, isDone=h.d>=l.q;
+    const pct=Math.min(100,Math.round(h.d/l.q*100));
+    const div=document.createElement('div');
+    div.className='loc-item'+(isCur?' current':'')+(isDone?' done':'');
+    if(isCur) div.style.borderColor=loc.color;
+    if(isCur) div.style.background=loc.bg;
+    div.innerHTML=`
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:14px;height:14px;border-radius:50%;background:${loc.color};flex-shrink:0;"></div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:${isCur?loc.text:'var(--text)'};">
+            SACO ${loc.saco.toUpperCase()} — ${loc.name}
+          </div>
+          <div style="font-size:11px;color:var(--muted);">Colher: <strong style="color:${isCur?loc.text:'var(--text)'};">${l.q} plantas</strong></div>
+          <div class="pbar-wrap" style="width:120px;margin-top:4px;"><div class="pbar" style="width:${pct}%;background:${loc.color};"></div></div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:22px;font-weight:600;font-family:'DM Mono',monospace;color:${isCur?loc.text:'var(--text)'};">${h.d}/${l.q}</div>
+        ${isCur&&!isDone?`<div class="counter-wrap" style="justify-content:flex-end;margin-top:6px;">
+          <button class="ctr-btn" onclick="adj(${i},-1)">−</button>
+          <button class="ctr-btn" onclick="adj(${i},1)">+</button>
+          <button class="btn sm primary" onclick="closeLoc(${i})" style="background:${loc.color};color:#0A2016;border-color:${loc.color};">✓ Fechar saco</button>
+        </div>`:isDone?`<span class="chip chip-done" style="margin-top:4px;">✓ Feito</span>`:''}
+      </div>`;
+    locsEl.appendChild(div);
+  });
+
+  const totD=p.done.reduce((s,h)=>s+h.d,0), totN=p.locs.reduce((s,l)=>s+l.q,0);
+  const pct=totN>0?Math.round(totD/totN*100):0;
+  document.getElementById('ca-prog-txt').textContent=totD+' / '+totN;
+  document.getElementById('ca-prog-bar').style.width=pct+'%';
+}
+
+function adj(order,delta) {
+  if(!activeParcela) return;
+  const l=activeParcela.locs[order];
+  let h=activeParcela.done.find(h=>h.i===l.i);
+  if(!h){h={i:l.i,d:0};activeParcela.done.push(h);}
+  h.d=Math.max(0,Math.min(l.q,h.d+delta));
+  renderCampo(); renderTable();
+}
+
+function closeLoc(order) {
+  if(!activeParcela) return;
+  const l=activeParcela.locs[order];
+  let h=activeParcela.done.find(h=>h.i===l.i);
+  if(!h){h={i:l.i,d:0};activeParcela.done.push(h);}
+  h.d=l.q;
+  const loc=LOCS[l.i];
+  notify('Saco '+loc.saco+' ('+loc.name+') fechado!','✓');
+  if(order+1<activeParcela.locs.length){
+    activeLocOrder=order+1;
+    const nl=LOCS[activeParcela.locs[activeLocOrder].i];
+    setTimeout(()=>notify('Próximo: saco '+nl.saco.toUpperCase()+' → '+nl.name,'→'),1500);
+  } else {
+    notify('Parcela '+activeParcela.id+' concluída!','🌿');
+  }
+  renderCampo(); renderTable();
+}
+
+function clearCampo() { activeParcela=null; activeLocOrder=0; renderCampo(); }
+
+function printFromCampo() {
+  if(!activeParcela) return;
+  const loc=LOCS[activeParcela.locs[activeLocOrder].i];
+  notify('Enviando para impressora Bluetooth → '+loc.name,'🖨');
+}
+
+function fillScanSelect() {
+  const sel=document.getElementById('scan-sel');
+  sel.innerHTML='<option value="">— escolha —</option>'+
+    parcelas.map(p=>`<option value="${p.id}">${p.id} — ${p.ped}</option>`).join('');
+}
+
+function doScan() {
+  const v=document.getElementById('scan-sel').value; if(!v) return;
+  closeModal('scanModal');
+  scanParcela(v);
+}
+
+/* LOC SELECTOR in add modal */
+function renderLocSelBtns() {
+  selectedLocs=[];
+  document.getElementById('qty-fields').innerHTML='';
+  const el=document.getElementById('loc-sel-btns');
+  el.innerHTML=LOCS.map((l,i)=>
+    `<button class="loc-sel-btn" style="background:${l.bg};color:${l.text};border-color:transparent;"
+      onclick="toggleLoc(${i},this)" data-i="${i}">${l.saco} — ${l.name.replace('Localidade','Loc.')}</button>`
+  ).join('');
+}
+
+function toggleLoc(i,el) {
+  const idx=selectedLocs.indexOf(i);
+  if(idx===-1){selectedLocs.push(i);el.style.borderColor=LOCS[i].color;}
+  else{selectedLocs.splice(idx,1);el.style.borderColor='transparent';}
+  renderQtyFields();
+}
+
+function renderQtyFields() {
+  const div=document.getElementById('qty-fields');
+  if(!selectedLocs.length){div.innerHTML='';return;}
+  div.innerHTML='<div class="form-label" style="margin-bottom:6px;">Quantidade por localidade</div>'+
+    '<div style="display:flex;flex-direction:column;gap:8px;">'+
+    selectedLocs.map(i=>{
+      const l=LOCS[i];
+      return `<div style="display:flex;align-items:center;gap:10px;">
+        <span class="loc-dot" style="background:${l.color};width:10px;height:10px;flex-shrink:0;"></span>
+        <span style="flex:1;font-size:13px;">${l.name}</span>
+        <input type="number" id="qty-${i}" placeholder="nº plantas" min="1" style="width:130px;">
+      </div>`;
+    }).join('')+'</div>';
+}
+
+function saveParcela() {
+  const id=(document.getElementById('f-id').value||'').trim();
+  const ped=(document.getElementById('f-ped').value||'').trim();
+  const tipo=document.getElementById('f-tipo').value;
+  const total=parseInt(document.getElementById('f-total').value)||0;
+  if(!id||!ped||!selectedLocs.length){ notify('Preencha todos os campos e selecione ao menos 1 localidade','⚠'); return; }
+  const locs=selectedLocs.map(i=>({i,q:parseInt(document.getElementById('qty-'+i)?.value)||0})).filter(l=>l.q>0);
+  if(!locs.length){ notify('Informe a quantidade para cada localidade','⚠'); return; }
+  parcelas.push({id:'P-'+id,ped,tipo,total,locs,done:locs.map(l=>({i:l.i,d:0})),recheck:[]});
+  closeModal('addModal');
+  renderTable();
+  notify('Parcela P-'+id+' adicionada!','✓');
+}
+
+/* RECHECK */
+function renderRecheck() {
+  const div=document.getElementById('recheck-list');
+  const recheckable=parcelas.filter(p=>status(p)==='done'||status(p)==='partial');
+  if(!recheckable.length){
+    div.innerHTML='<div class="empty"><div class="empty-icon">📷</div><div>Nenhuma parcela colhida para recheck ainda</div></div>';
+    return;
+  }
+  div.innerHTML=recheckable.map(p=>{
+    const locsHtml=p.locs.map(l=>{
+      const loc=LOCS[l.i];
+      const h=p.done.find(h=>h.i===l.i)||{d:0};
+      const rc=p.recheck.find(r=>r.i===l.i);
+      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+        <span class="loc-dot" style="background:${loc.color};"></span>
+        <span style="flex:1;font-size:13px;">Saco ${loc.saco} — ${loc.name}</span>
+        <span style="font-size:12px;color:var(--muted);">${h.d}/${l.q} plantas</span>
+        ${rc?`<span class="chip chip-done">✓ Verificado</span>
+          ${rc.photo?`<img src="${rc.photo}" style="width:40px;height:40px;border-radius:4px;object-fit:cover;">`:''}`
+        :`<span class="chip chip-pending">Pendente</span>`}
+      </div>`;
+    }).join('');
+    return `<div class="recheck-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div>
+          <span style="font-weight:600;font-family:'DM Mono',monospace;">${p.id}</span>
+          <span style="font-size:12px;color:var(--muted);margin-left:8px;">${p.ped}</span>
+        </div>
+        <span class="chip ${p.recheck.length===p.locs.length?'chip-done':'chip-pending'}">
+          ${p.recheck.length}/${p.locs.length} verificados
+        </span>
+      </div>
+      ${locsHtml}
+    </div>`;
+  }).join('');
+}
+
+function fillRecheckSelects() {
+  const sel=document.getElementById('rc-parcela-sel');
+  sel.innerHTML='<option value="">— escolha —</option>'+
+    parcelas.filter(p=>status(p)!=='pending').map(p=>`<option value="${p.id}">${p.id}</option>`).join('');
+  document.getElementById('rc-loc-sel').innerHTML='<option value="">— escolha a parcela primeiro —</option>';
+}
+
+function updateRecheckLocs() {
+  const pid=document.getElementById('rc-parcela-sel').value;
+  const sel=document.getElementById('rc-loc-sel');
+  if(!pid){sel.innerHTML='<option>— escolha a parcela primeiro —</option>';return;}
+  const p=parcelas.find(x=>x.id===pid);
+  sel.innerHTML='<option value="">— escolha —</option>'+
+    p.locs.map(l=>`<option value="${l.i}">${LOCS[l.i].name} — Saco ${LOCS[l.i].saco}</option>`).join('');
+}
+
+function doRecheck() {
+  const pid=document.getElementById('rc-parcela-sel').value;
+  const locI=document.getElementById('rc-loc-sel').value;
+  if(!pid||locI===''){notify('Selecione parcela e localidade','⚠');return;}
+  const p=parcelas.find(x=>x.id===pid);
+  if(!p.recheck) p.recheck=[];
+  const exists=p.recheck.find(r=>r.i===parseInt(locI));
+  if(!exists){
+    // Simulate photo from file input or use a placeholder
+    p.recheck.push({i:parseInt(locI),photo:null,ts:new Date().toLocaleTimeString()});
+  }
+  closeModal('recheckScanModal');
+  renderRecheck();
+  notify('Saco verificado: '+LOCS[parseInt(locI)].name,'📷');
+}
+
+/* SACOS */
+function renderSacos() {
+  const sw=document.getElementById('loc-swatches');
+  sw.innerHTML=LOCS.map(l=>`
+    <div class="loc-swatch">
+      <div class="swatch-bar" style="background:${l.color};"></div>
+      <div class="swatch-info">
+        <div style="font-size:12px;font-weight:500;">${l.name}</div>
+        <div style="font-size:11px;color:var(--muted);">Saco ${l.saco}</div>
+      </div>
+    </div>`).join('');
+
+  const detail=document.getElementById('sacos-detail');
+  detail.innerHTML=LOCS.map((loc,idx)=>{
+    const list=parcelas.filter(p=>p.locs.some(l=>l.i===idx));
+    if(!list.length) return `<div class="harvest-card" style="margin-bottom:10px;padding:12px 16px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="loc-dot" style="background:${loc.color};"></span>
+        <span style="font-weight:500;">Saco ${loc.saco} — ${loc.name}</span>
+        <span style="color:var(--muted);font-size:12px;">0 parcelas</span>
+      </div></div>`;
+    const totQ=list.reduce((s,p)=>{const l=p.locs.find(l=>l.i===idx);return s+(l?l.q:0);},0);
+    const totD=list.reduce((s,p)=>{const h=p.done.find(h=>h.i===idx);return s+(h?h.d:0);},0);
+    const pct=totQ>0?Math.round(totD/totQ*100):0;
+    return `<div class="harvest-card" style="margin-bottom:10px;">
+      <div class="harvest-head" style="background:${loc.bg};">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="loc-dot" style="background:${loc.color};width:14px;height:14px;"></span>
+          <span style="font-weight:600;color:${loc.text};">Saco ${loc.saco.toUpperCase()} — ${loc.name}</span>
+        </div>
+        <span style="color:${loc.text};font-size:13px;font-weight:500;">${totD}/${totQ} plantas · ${list.length} parcelas</span>
+      </div>
+      <div class="harvest-body">
+        ${list.map(p=>{
+          const l=p.locs.find(l=>l.i===idx);
+          const h=p.done.find(h=>h.i===idx)||{d:0};
+          const pp=l?Math.round(h.d/l.q*100):0;
+          return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <span style="font-weight:500;font-family:'DM Mono',monospace;min-width:80px;font-size:12px;">${p.id}</span>
+            <span style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;min-width:130px;">${p.ped}</span>
+            <div style="flex:1;"><div class="pbar-wrap"><div class="pbar" style="width:${pp}%;background:${loc.color};"></div></div></div>
+            <span style="font-size:12px;min-width:55px;text-align:right;">${h.d}/${l?l.q:0}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ETIQUETAS */
+function renderEtiquetas() {
+  const qrSvg=`<svg class="qr-mini" viewBox="0 0 80 80">
+    <rect width="80" height="80" fill="white"/>
+    <rect x="5" y="5" width="28" height="28" fill="none" stroke="#111" stroke-width="2"/>
+    <rect x="11" y="11" width="16" height="16" fill="#111"/>
+    <rect x="47" y="5" width="28" height="28" fill="none" stroke="#111" stroke-width="2"/>
+    <rect x="53" y="11" width="16" height="16" fill="#111"/>
+    <rect x="5" y="47" width="28" height="28" fill="none" stroke="#111" stroke-width="2"/>
+    <rect x="11" y="53" width="16" height="16" fill="#111"/>
+    <rect x="47" y="47" width="6" height="6" fill="#111"/>
+    <rect x="55" y="47" width="6" height="6" fill="#111"/>
+    <rect x="63" y="47" width="6" height="6" fill="#111"/>
+    <rect x="47" y="55" width="6" height="6" fill="#111"/>
+    <rect x="63" y="63" width="6" height="6" fill="#111"/>
+  </svg>`;
+
+  const div=document.getElementById('etiq-list');
+  div.innerHTML=parcelas.flatMap(p=>
+    p.locs.map(l=>{
+      const loc=LOCS[l.i];
+      const h=p.done.find(h=>h.i===l.i)||{d:0};
+      return `<div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:5px;font-family:'DM Mono',monospace;">
+          ${p.id} · ${loc.name.toUpperCase()}
+        </div>
+        <div class="etiqueta">
+          <div class="etq-qr">${qrSvg}</div>
+          <div class="etq-info">
+            <div class="etq-parcela">${p.id}</div>
+            <div class="etq-ped">${p.ped} · ${p.tipo}</div>
+            <div class="etq-loc" style="background:${loc.color};color:#0A2016;">
+              SACO ${loc.saco.toUpperCase()} — ${loc.name}
+            </div>
+            <div class="etq-qty">${l.q} <span style="font-size:13px;color:#555;">plantas</span></div>
+            <div class="etq-sub">Colhido: ${h.d}/${l.q}</div>
+          </div>
+          <button onclick="notify('Enviando para impressora Bluetooth...','🖨')"
+            style="padding:8px 12px;border-radius:6px;border:none;background:#111;color:white;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;">
+            🖨 Imprimir
+          </button>
+        </div>
+      </div>`;
+    })
+  ).join('');
+}
+
+// INIT
+renderTable();
+renderLocSelBtns();
+</script>
+</body>
+</html>
